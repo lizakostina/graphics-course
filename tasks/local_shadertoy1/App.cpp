@@ -141,9 +141,9 @@ void App::drawFrame()
       etna::flush_barriers(currentCmdBuf);
 
       // Match local_size_x/y in toy.comp. Round up to cover partial groups at the edges.
-      constexpr uint32_t groupSize = 8;
+      constexpr uint32_t GROUP_SIZE = 8;
       currentCmdBuf.dispatch(
-        (resolution.x + groupSize - 1) / groupSize, (resolution.y + groupSize - 1) / groupSize, 1);
+        (resolution.x + GROUP_SIZE - 1) / GROUP_SIZE, (resolution.y + GROUP_SIZE - 1) / GROUP_SIZE, 1);
 
       etna::set_state(
         currentCmdBuf,
