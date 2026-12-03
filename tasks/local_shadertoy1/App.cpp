@@ -127,7 +127,8 @@ void App::drawFrame()
       auto program = etna::get_shader_program("toy");
       // Etna schedules the transition to GENERAL when it binds the storage image.
       auto set = etna::create_descriptor_set(
-        program.getDescriptorLayoutId(0), currentCmdBuf,
+        program.getDescriptorLayoutId(0),
+        currentCmdBuf,
         {etna::Binding{0, resultImage.genBinding({}, vk::ImageLayout::eGeneral)}},
         BarrierBehavior::eGenerateBarriers);
       vk::DescriptorSet vkSet = set.getVkSet();
@@ -145,23 +146,35 @@ void App::drawFrame()
         (resolution.x + groupSize - 1) / groupSize, (resolution.y + groupSize - 1) / groupSize, 1);
 
       etna::set_state(
-        currentCmdBuf, resultImage.get(), vk::PipelineStageFlagBits2::eTransfer,
-        vk::AccessFlagBits2::eTransferRead, vk::ImageLayout::eTransferSrcOptimal,
+        currentCmdBuf,
+        resultImage.get(),
+        vk::PipelineStageFlagBits2::eTransfer,
+        vk::AccessFlagBits2::eTransferRead,
+        vk::ImageLayout::eTransferSrcOptimal,
         vk::ImageAspectFlagBits::eColor);
       etna::set_state(
-        currentCmdBuf, backbuffer, vk::PipelineStageFlagBits2::eTransfer,
-        vk::AccessFlagBits2::eTransferWrite, vk::ImageLayout::eTransferDstOptimal,
+        currentCmdBuf,
+        backbuffer,
+        vk::PipelineStageFlagBits2::eTransfer,
+        vk::AccessFlagBits2::eTransferWrite,
+        vk::ImageLayout::eTransferDstOptimal,
         vk::ImageAspectFlagBits::eColor);
       etna::flush_barriers(currentCmdBuf);
 
       const vk::ImageSubresourceLayers layer{vk::ImageAspectFlagBits::eColor, 0, 0, 1};
-      const vk::Offset3D end{static_cast<int32_t>(resolution.x), static_cast<int32_t>(resolution.y), 1};
+      const vk::Offset3D end{
+        static_cast<int32_t>(resolution.x), static_cast<int32_t>(resolution.y), 1};
       vk::ImageBlit region{};
       region.srcSubresource = region.dstSubresource = layer;
       region.srcOffsets[1] = region.dstOffsets[1] = end;
       currentCmdBuf.blitImage(
-        resultImage.get(), vk::ImageLayout::eTransferSrcOptimal,
-        backbuffer, vk::ImageLayout::eTransferDstOptimal, 1, &region, vk::Filter::eNearest);
+        resultImage.get(),
+        vk::ImageLayout::eTransferSrcOptimal,
+        backbuffer,
+        vk::ImageLayout::eTransferDstOptimal,
+        1,
+        &region,
+        vk::Filter::eNearest);
 
       // At the end of "rendering", we are required to change how the pixels of the
       // swpchain image are laid out in memory to something that is appropriate
